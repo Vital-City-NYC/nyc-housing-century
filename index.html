@@ -38,6 +38,7 @@ figure.chart{margin:0 0 2rem;border:1px solid var(--vc-black);background:#fff;pa
 body.embed main{max-width:none;padding:0}
 body.embed figure.chart{border:none;margin:0 0 1.5rem}
 body.embed .notes{display:none}
+body.embed.only-yearly #fig-stock,body.embed.only-stock #fig-century{display:none}
 @media(max-width:600px){
   figure.chart{padding:1.1rem 1rem .9rem}
   .legend{font-size:.76rem}
@@ -75,11 +76,20 @@ body.embed .notes{display:none}
 <script>
 // Embed mode: ?embed=1 strips the card border and page padding so this page
 // can sit inside a Ghost HTML card, and posts its height to the parent.
-if (new URLSearchParams(location.search).get('embed') === '1') {
+// Add &chart=yearly or &chart=stock to embed just one of the two charts.
+// Height is measured on <main>, not the document: document scrollHeight never
+// drops below the iframe's current height, so a brief spike would stick.
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') {
   document.body.classList.add('embed');
+  const only = params.get('chart');
+  if (only === 'yearly' || only === 'stock') document.body.classList.add('only-' + only);
+  const embedId = 'nyc-housing-century' + (only === 'yearly' || only === 'stock' ? '-' + only : '');
   const postHeight = () => {
-    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-    parent.postMessage({ type: 'vc-embed-height', id: 'nyc-housing-century', height: h }, '*');
+    const el = document.querySelector('main');
+    if (!el || innerWidth < 50) return;
+    const h = Math.ceil(el.getBoundingClientRect().height);
+    if (h > 0) parent.postMessage({ type: 'vc-embed-height', id: embedId, height: h }, '*');
   };
   window.addEventListener('load', postHeight);
   window.addEventListener('resize', postHeight);
@@ -125,6 +135,7 @@ function decadeOf(y){return y<1930?"1920s":y<1940?"1930s":y<1950?"1940s":"1950s"
 function drawCentury(){
   const host=$("#plot-century"); host.innerHTML="";
   const W=host.clientWidth, small=W<560;
+  if(!W)return; // hidden (single-chart embed): nothing to draw
   const H=small?300:390;
   const m={t:small?30:34,r:small?4:8,b:24,l:small?38:48};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
@@ -223,6 +234,7 @@ function drawCentury(){
 function drawStock(){
   const host=$("#plot-stock"); host.innerHTML="";
   const W=host.clientWidth, small=W<560;
+  if(!W)return; // hidden (single-chart embed): nothing to draw
   const rows=DATA.stock;
   const H=small?250:280;
   const m={t:22,r:4,b:small?38:26,l:4};
