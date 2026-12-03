@@ -73,4 +73,44 @@ with open(ROOT / "data.csv", "w", newline="") as f:
         w.writerow([y, v, "apartments completed in buildings for three or more families only",
                     "Report of the State Board of Housing, 1928-29, Table VI"])
 
+# chart-data.json: the numbers behind each chart for the "See the data" and
+# "Download the data" buttons under the chart on vitalcitynyc.org (vc-chart-tools).
+# key matches &chart= in the embed address.
+WWL = {"name": "NYC Department of City Planning, Where We Live NYC 2025, Appendix A",
+       "url": "https://wherewelive.cityofnewyork.us/wp-content/uploads/2025/12/WWL-2025-Appendix-A.pdf#page=53"}
+RGB06 = {"name": "Rent Guidelines Board, Housing NYC 2006",
+         "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2019/08/06book.pdf#page=129"}
+RGB26 = {"name": "Rent Guidelines Board, 2026 Housing Supply Report",
+         "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/05/2026-HSR.pdf"}
+RGB25 = {"name": "Rent Guidelines Board, introduction to rent regulation (2025)",
+         "url": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2025/11/Intro_2025.pdf#page=24"}
+SBH = {"name": "Report of the State Board of Housing, 1928\u201329, Table VI",
+       "url": "https://hdl.handle.net/2027/uc1.b5334114"}
+PLUTO = {"name": "NYC Department of City Planning, PLUTO tax-lot data (August 2026 release)",
+         "url": "https://data.cityofnewyork.us/d/64uk-42ks"}
+chart_data = {"charts": [
+    {"key": "yearly",
+     "title": "New York built 729,000 homes in the 1920s, nearly twice as many as in any decade since",
+     "tables": [
+         {"name": "Decade totals, 1920s to 1950s (no yearly counts found)",
+          "rows": [["Decade", "Homes completed"]] + [[f"{d0}s", dec[f"{d0}s"]] for d0 in (1920, 1930, 1940, 1950)]},
+         {"name": "Each year, 1960 to 2025",
+          "rows": [["Year", "Homes completed"]] + [[b["y"], b["v"]] for b in bars if b["kind"] == "year"]},
+         {"name": "1927, the record year",
+          "rows": [["Year", "Homes completed"], [1927, out["peak1927"]]]},
+         {"name": "Apartments in buildings for 3+ families, 1920 to 1928",
+          "rows": [["Year", "Apartments completed"]] + [[y, v] for y, v in sorted(ten.items())]},
+     ],
+     "sources": [WWL, RGB06, RGB26, RGB25, SBH]},
+    {"key": "stock",
+     "title": "Almost one in five homes standing today went up in the 1920s",
+     "tables": [
+         {"name": "Homes standing today by decade built",
+          "rows": [["Decade built", "Homes", "Share of today\u2019s homes"]]
+                  + [[r["d"], r["v"], f"{r['s'] * 100:.1f}%"] for r in out["stock"]]},
+     ],
+     "sources": [PLUTO]},
+]}
+(ROOT / "chart-data.json").write_text(json.dumps(chart_data, ensure_ascii=False, indent=1))
+
 print(f"ok: {len(bars)} bars, data.json {len(json.dumps(out))} bytes")

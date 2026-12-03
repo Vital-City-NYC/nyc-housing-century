@@ -38,7 +38,7 @@ figure.chart{margin:0 0 2rem;border:1px solid var(--vc-black);background:#fff;pa
 body.embed main{max-width:none;padding:0}
 body.embed figure.chart{border:none;margin:0 0 1.5rem}
 body.embed .notes{display:none}
-body.embed.only-yearly #fig-stock,body.embed.only-stock #fig-century{display:none}
+body.only-yearly #fig-stock,body.only-stock #fig-century{display:none}
 @media(max-width:600px){
   figure.chart{padding:1.1rem 1rem .9rem}
   .legend{font-size:.76rem}
@@ -76,14 +76,14 @@ body.embed.only-yearly #fig-stock,body.embed.only-stock #fig-century{display:non
 <script>
 // Embed mode: ?embed=1 strips the card border and page padding so this page
 // can sit inside a Ghost HTML card, and posts its height to the parent.
-// Add &chart=yearly or &chart=stock to embed just one of the two charts.
+// ?chart=yearly or ?chart=stock shows just one of the two charts (embedded or full size).
 // Height is measured on <main>, not the document: document scrollHeight never
 // drops below the iframe's current height, so a brief spike would stick.
 const params = new URLSearchParams(location.search);
+const only = params.get('chart');
+if (only === 'yearly' || only === 'stock') document.body.classList.add('only-' + only);
 if (params.get('embed') === '1') {
   document.body.classList.add('embed');
-  const only = params.get('chart');
-  if (only === 'yearly' || only === 'stock') document.body.classList.add('only-' + only);
   const embedId = 'nyc-housing-century' + (only === 'yearly' || only === 'stock' ? '-' + only : '');
   const postHeight = () => {
     const el = document.querySelector('main');
